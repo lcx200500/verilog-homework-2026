@@ -1,40 +1,29 @@
-module clk_gen(clk);
- output clk;
- reg clk;
- initial
- begin
-     clk = 1'b0;
-     forever #10 clk = ~clk;
+module CLK_GEN_O(CLOCK_50, clk_1hz, clk_2hz);
+ input CLOCK_50;
+ output reg clk_1hz;
+ output reg clk_2hz;
+ reg [24:0] div1;
+ reg [24:0] div2;
+ initial begin
+     div1 = 0;
+     div2 = 0;
+     clk_1hz = 0;
+     clk_2hz = 0;
  end
- endmodule
- module led_blink(clk, led_fast, led_slow);
- input clk;
- output led_fast, led_slow;
- reg led_fast, led_slow;
- reg [3:0] cnt_fast;
- reg [5:0] cnt_slow;
- initial
- begin
-     cnt_fast = 4'd0;
-     cnt_slow = 6'd0;
-     led_fast = 1'b0;
-     led_slow = 1'b0;
+ always @(posedge CLOCK_50) begin
+     if(div1 == 24_9999) begin
+         div1 <= 0;
+         clk_1hz <= ~clk_1hz;
+     end else begin
+         div1 <= div1 + 1;
+     end
  end
- always @(posedge clk)
- begin
-     if (cnt_fast == 4'd4)
-     begin
-         cnt_fast = 4'd0;
-         led_fast <= ~led_fast;
+ always @(posedge CLOCK_50) begin
+     if(div2 == 12_4999) begin
+         div2 <= 0;
+         clk_2hz <= ~clk_2hz;
+     end else begin
+         div2 <= div2 + 1;
      end
-     else
-         cnt_fast <= cnt_fast + 1'b1;
-     if (cnt_slow == 6'd31)
-     begin
-         cnt_slow = 6'd0;
-         led_slow <= ~led_slow;
-     end
-     else
-         cnt_slow <= cnt_slow + 1'b1;
  end
  endmodule
